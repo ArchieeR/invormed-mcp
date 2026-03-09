@@ -1,0 +1,43 @@
+{
+  "name": "invormed-mcp",
+  "version": "0.1.0",
+  "description": "Connect your Invormed portfolio data to Claude via MCP",
+  "type": "module",
+  "bin": {
+    "invormed-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "portfolio",
+    "investing",
+    "claude",
+    "invormed",
+    "finance",
+    "uk-investing"
+  ],
+  "author": "ALDR Ltd",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ALDR-Ltd/invormed-mcp"
+  },
+  "homepage": "https://invormed.com",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.5",
+    "typescript": "^5.9.3"
+  }
+}

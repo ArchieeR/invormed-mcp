@@ -1,0 +1,6 @@
+# Smithery MCP Marketplace Configuration
+# https://smithery.ai
+
+startCommand:
+  type: url
+  url: https://invormed.com/api/mcp
