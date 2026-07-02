@@ -14,18 +14,29 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-const MCP_URL = 'https://invormed.com/api/mcp';
+const MCP_BASE_URL = 'https://invormed.com/api/mcp';
 const SERVER_KEY = 'invormed';
 
 interface McpConfig {
   mcpServers?: Record<string, { type: string; url: string }>;
 }
 
-function parseArgs(argv: string[]): { global: boolean; remove: boolean } {
+function parseArgs(argv: string[]): { global: boolean; remove: boolean; key: string | null } {
   const args = argv.slice(2);
+  let key: string | null = null;
+  for (const arg of args) {
+    if (arg.startsWith('--key=')) {
+      key = arg.slice(6);
+    }
+  }
+  // Also check positional: npx invormed-mcp inv_abc123
+  const positional = args.find(a => a.startsWith('inv_') && !a.startsWith('--'));
+  if (!key && positional) key = positional;
+
   return {
     global: args.includes('--global') || args.includes('-g'),
     remove: args.includes('--remove') || args.includes('--uninstall'),
+    key,
   };
 }
 
@@ -50,7 +61,7 @@ function writeConfig(path: string, config: McpConfig): void {
 }
 
 function main(): void {
-  const { global, remove } = parseArgs(process.argv);
+  const { global, remove, key } = parseArgs(process.argv);
   const configPath = getConfigPath(global);
   const config = readConfig(configPath);
 
@@ -68,6 +79,27 @@ function main(): void {
     return;
   }
 
+  if (!key) {
+    console.log(`
+Usage: npx invormed-mcp <API_KEY> [options]
+
+  Get your API key from: https://invormed.com/settings → MCP Access
+
+Examples:
+  npx invormed-mcp inv_abc123           → configure in current project
+  npx invormed-mcp inv_abc123 --global  → configure globally for Claude Code
+  npx invormed-mcp --remove             → remove configuration
+
+Options:
+  --global, -g    Write to ~/.claude.json instead of .mcp.json
+  --remove        Remove Invormed MCP configuration
+  --key=<key>     API key (alternative to positional argument)
+`);
+    process.exit(1);
+  }
+
+  const mcpUrl = `${MCP_BASE_URL}?key=${key}`;
+
   // Add or update
   if (!config.mcpServers) {
     config.mcpServers = {};
@@ -75,7 +107,7 @@ function main(): void {
 
   config.mcpServers[SERVER_KEY] = {
     type: 'url',
-    url: MCP_URL,
+    url: mcpUrl,
   };
 
   writeConfig(configPath, config);
@@ -84,7 +116,7 @@ function main(): void {
 \u2705 Invormed MCP server configured!
 
   Config: ${configPath}
-  URL:    ${MCP_URL}
+  URL:    ${MCP_BASE_URL}?key=***${key.slice(-6)}
 
 Available tools (7):
   \u2022 list_portfolios        — List all portfolios with basic stats

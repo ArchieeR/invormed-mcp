@@ -8,10 +8,17 @@ Give Claude access to your investment portfolio. 7 read-only tools for portfolio
 
 > **Read-only.** Claude can view your portfolio data but cannot create, modify, or delete anything.
 
+## Disclaimer
+
+This software is provided for informational purposes only and does not constitute financial advice. ALDR Ltd is not authorised or regulated by the Financial Conduct Authority (FCA). Users are responsible for their own investment decisions. No portfolio data is transmitted to or stored by the developer when running locally. This software is provided "as is" without warranty of any kind — see the [MIT License](LICENSE) for details.
+
 ## Quick Start
 
+1. Get your API key from [invormed.com/settings](https://invormed.com/settings) → **MCP Access**
+2. Run:
+
 ```bash
-npx invormed-mcp
+npx invormed-mcp inv_your_api_key_here
 ```
 
 This adds the Invormed MCP server to your project's `.mcp.json`. Restart Claude Code to connect.
@@ -19,8 +26,8 @@ This adds the Invormed MCP server to your project's `.mcp.json`. Restart Claude 
 ### Options
 
 ```bash
-npx invormed-mcp --global   # Add to ~/.claude.json (all projects)
-npx invormed-mcp --remove   # Remove the configuration
+npx invormed-mcp inv_abc123 --global   # Add to ~/.claude.json (all projects)
+npx invormed-mcp --remove              # Remove the configuration
 ```
 
 ## Manual Setup
@@ -34,7 +41,7 @@ Add to `.mcp.json` in your project root (or `~/.claude.json` for global):
   "mcpServers": {
     "invormed": {
       "type": "url",
-      "url": "https://invormed.com/api/mcp"
+      "url": "https://invormed.com/api/mcp?key=inv_your_api_key_here"
     }
   }
 }
@@ -49,7 +56,7 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
   "mcpServers": {
     "invormed": {
       "type": "url",
-      "url": "https://invormed.com/api/mcp"
+      "url": "https://invormed.com/api/mcp?key=inv_your_api_key_here"
     }
   }
 }
@@ -57,7 +64,7 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 ### Claude.ai
 
-Connect via the MCP integration panel — add a URL-based server pointing to `https://invormed.com/api/mcp`.
+Connect via the MCP integration panel — add a URL-based server pointing to `https://invormed.com/api/mcp?key=inv_your_api_key_here`.
 
 ### Cursor
 
@@ -68,7 +75,7 @@ Add to `.cursor/mcp.json`:
   "mcpServers": {
     "invormed": {
       "type": "url",
-      "url": "https://invormed.com/api/mcp"
+      "url": "https://invormed.com/api/mcp?key=inv_your_api_key_here"
     }
   }
 }
@@ -145,7 +152,7 @@ Target: 20%, currently 1.8% under-allocated (£814 below target).
 ```
 
 - **Transport**: Streamable HTTP (stateless — each request creates a fresh server instance)
-- **Auth**: Firebase ID token (via `Authorization: Bearer` header), with `MCP_UID` fallback for pre-authenticated clients
+- **Auth**: API key via `?key=` query param (hashed, looked up in Firestore `apiKeys` collection), with Firebase ID token and DEV_UID fallbacks
 - **Data**: Firestore — portfolios, accounts (with holdings and trades subcollections)
 
 ## Self-Hosting
@@ -163,7 +170,6 @@ The `server/` directory contains the full MCP server source. To self-host:
 |----------|----------|-------------|
 | `FIREBASE_SERVICE_ACCOUNT_KEY` | Yes | JSON string of Firebase service account |
 | `FIRESTORE_PROJECT_ID` | Yes | Firebase project ID |
-| `MCP_UID` | Yes | Default user ID for unauthenticated MCP clients |
 | `DEV_UID` | No | Local dev bypass — set to your Firebase UID |
 
 ### Firestore Schema
@@ -179,9 +185,10 @@ users/{uid}/
 ## Data & Security
 
 - **Read-only**: All 7 tools only read data — no writes, no deletions
-- **User-scoped**: Each request is scoped to a single authenticated user
+- **API key auth**: Keys are SHA-256 hashed before storage — the raw key is never persisted
+- **User-scoped**: Each request is scoped to a single authenticated user via their API key
+- **Revocable**: API keys can be deactivated from the settings page at any time
 - **No secrets in source**: All credentials are in environment variables
-- **Firestore rules**: Access is controlled by Firestore security rules on the server side
 - **UK-focused**: Designed for UK investors (ISA/SIPP/GIA accounts, GBP base currency)
 
 ## License
