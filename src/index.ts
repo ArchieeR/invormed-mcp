@@ -106,7 +106,7 @@ Options:
   }
 
   config.mcpServers[SERVER_KEY] = {
-    type: 'url',
+    type: 'http',
     url: mcpUrl,
   };
 

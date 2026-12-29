@@ -14,7 +14,7 @@ This software is provided for informational purposes only and does not constitut
 ## Quick Start
 
 1. Get your API key from [invormed.com/settings](https://invormed.com/settings) → **MCP Access**
-2. Add the server to your app, using the config for it below
+2. Add the server to your app, using the steps for it below
 3. Restart the app to connect
 
 ## Setup by app
@@ -27,31 +27,20 @@ Add to `.mcp.json` in your project root (or `~/.claude.json` for global):
 {
   "mcpServers": {
     "invormed": {
-      "type": "url",
+      "type": "http",
       "url": "https://invormed.com/api/mcp?key=inv_your_api_key_here"
     }
   }
 }
 ```
 
-### Claude Desktop
+### Claude Desktop and Claude.ai
 
-Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+Open **Settings → Connectors**, add a custom connector, and use this URL:
 
-```json
-{
-  "mcpServers": {
-    "invormed": {
-      "type": "url",
-      "url": "https://invormed.com/api/mcp?key=inv_your_api_key_here"
-    }
-  }
-}
 ```
-
-### Claude.ai
-
-Connect via the MCP integration panel — add a URL-based server pointing to `https://invormed.com/api/mcp?key=inv_your_api_key_here`.
+https://invormed.com/api/mcp?key=inv_your_api_key_here
+```
 
 ### Cursor
 
@@ -61,7 +50,6 @@ Add to `.cursor/mcp.json`:
 {
   "mcpServers": {
     "invormed": {
-      "type": "url",
       "url": "https://invormed.com/api/mcp?key=inv_your_api_key_here"
     }
   }
