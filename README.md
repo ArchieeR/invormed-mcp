@@ -1,6 +1,5 @@
 # Invormed MCP Server
 
-[![npm](https://img.shields.io/npm/v/invormed-mcp)](https://www.npmjs.com/package/invormed-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io)
 
@@ -15,22 +14,10 @@ This software is provided for informational purposes only and does not constitut
 ## Quick Start
 
 1. Get your API key from [invormed.com/settings](https://invormed.com/settings) → **MCP Access**
-2. Run:
+2. Add the server to your app, using the config for it below
+3. Restart the app to connect
 
-```bash
-npx invormed-mcp inv_your_api_key_here
-```
-
-This adds the Invormed MCP server to your project's `.mcp.json`. Restart Claude Code to connect.
-
-### Options
-
-```bash
-npx invormed-mcp inv_abc123 --global   # Add to ~/.claude.json (all projects)
-npx invormed-mcp --remove              # Remove the configuration
-```
-
-## Manual Setup
+## Setup by app
 
 ### Claude Code
 
